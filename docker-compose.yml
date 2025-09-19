@@ -1,0 +1,33 @@
+services:
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PASSWORD: "yourpassword"  # Ganti dengan password yang diinginkan
+    container_name: jupyter-gpu
+    runtime: nvidia  # Menambahkan opsi runtime untuk menggunakan GPU
+    ports:
+      - "8888:8888"
+    environment:
+      - JUPYTER_TOKEN=${PASSWORD}
+    volumes:
+      - ./data:/app
+    networks:
+      - jupyter-network
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - jupyter
+    networks:
+      - jupyter-network
+
+networks:
+  jupyter-network:
+    driver: bridge
